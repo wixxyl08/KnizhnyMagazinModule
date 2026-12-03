@@ -25,29 +25,15 @@ namespace KnizhnyMagazinModule
             Theme.ApplyForm(this);
             Text = "Новая продажа";
             Size = new Size(750, 520);
+            MinimumSize = new Size(600, 400);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false; MinimizeBox = false;
-
-            int y = 15, lx = 15;
-
-            var lblData = new Label { Text = "Дата продажи:", Left = lx, Top = y + 4 };
-            Theme.ApplyLabel(lblData); Controls.Add(lblData);
-            dtpData = new DateTimePicker { Left = 160, Top = y, Width = 150, Format = DateTimePickerFormat.Short };
-            Controls.Add(dtpData);
-
-            var lblNomer = new Label { Text = "Номер чека:", Left = lx + 330, Top = y + 4 };
-            Theme.ApplyLabel(lblNomer); Controls.Add(lblNomer);
-            txtNomer = new TextBox { Left = lx + 440, Top = y, Width = 200 };
-            Theme.ApplyTextBox(txtNomer); Controls.Add(txtNomer);
-            y += 40;
+            MaximizeBox = false;
+            MinimizeBox = false;
 
             dgvPozicii = new DataGridView
             {
-                Left = lx,
-                Top = y,
-                Width = 700,
-                Height = 280,
+                Dock = DockStyle.Fill,
                 AllowUserToAddRows = false,
                 AllowUserToDeleteRows = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
@@ -67,35 +53,75 @@ namespace KnizhnyMagazinModule
                 }
             };
             Controls.Add(dgvPozicii);
-            y += 290;
 
-            var btnAdd = new Button { Text = "Добавить книгу", Left = lx, Top = y, Width = 140 };
+            var topPanel = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                Height = 50,
+                BackColor = Theme.PanelBg,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
+                Padding = new Padding(10, 10, 10, 10)
+            };
+
+            var lblData = new Label { Text = "Дата:", AutoSize = true };
+            Theme.ApplyLabel(lblData);
+            topPanel.Controls.Add(lblData);
+
+            dtpData = new DateTimePicker { Width = 140, Format = DateTimePickerFormat.Short, Value = DateTime.Now };
+            topPanel.Controls.Add(dtpData);
+
+            var lblNomer = new Label { Text = "Номер чека:", AutoSize = true, Margin = new Padding(20, 0, 0, 0) };
+            Theme.ApplyLabel(lblNomer);
+            topPanel.Controls.Add(lblNomer);
+
+            txtNomer = new TextBox { Width = 180, Height = 28 };
+            Theme.ApplyTextBox(txtNomer);
+            topPanel.Controls.Add(txtNomer);
+
+            Controls.Add(topPanel);
+
+            var bottomPanel = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 55,
+                BackColor = Theme.PanelBg,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                Padding = new Padding(10, 10, 10, 10)
+            };
+
+            var btnAdd = new Button { Text = "Добавить книгу", Width = 140, Height = 32 };
             Theme.ApplyActionButton(btnAdd);
             btnAdd.Click += BtnAdd_Click;
-            Controls.Add(btnAdd);
+            bottomPanel.Controls.Add(btnAdd);
 
-            var btnDel = new Button { Text = "Удалить позицию", Left = lx + 150, Top = y, Width = 140 };
+            var btnDel = new Button { Text = "Удалить позицию", Width = 140, Height = 32 };
             Theme.ApplySecondaryButton(btnDel);
             btnDel.Click += (s, e) => { if (dgvPozicii.CurrentRow != null) dtPozicii.Rows.RemoveAt(dgvPozicii.CurrentRow.Index); UpdateItog(); };
-            Controls.Add(btnDel);
+            bottomPanel.Controls.Add(btnDel);
 
-            lblItog = new Label { Text = "Итого: 0 руб.", Left = lx + 310, Top = y + 4, Width = 160, Font = Theme.TitleFont };
+            lblItog = new Label { Text = "Итого: 0 руб.", AutoSize = true, Font = Theme.TitleFont };
             Theme.ApplyLabel(lblItog);
-            Controls.Add(lblItog);
-            y += 40;
+            bottomPanel.Controls.Add(lblItog);
 
-            lblError = new Label { Left = lx, Top = y, Width = 600, ForeColor = Color.Red };
-            Controls.Add(lblError);
+            lblError = new Label { AutoSize = true, ForeColor = Color.Red };
+            bottomPanel.Controls.Add(lblError);
 
-            var btnSave = new Button { Text = "Оформить продажу", Left = 450, Top = y, Width = 140 };
+            var spacer = new Label { Width = 150 };
+            bottomPanel.Controls.Add(spacer);
+
+            var btnSave = new Button { Text = "Оформить продажу", Width = 160, Height = 32 };
             Theme.ApplyActionButton(btnSave);
             btnSave.Click += BtnSave_Click;
-            Controls.Add(btnSave);
+            bottomPanel.Controls.Add(btnSave);
 
-            var btnCancel = new Button { Text = "Отмена", Left = 600, Top = y, Width = 100 };
+            var btnCancel = new Button { Text = "Отмена", Width = 100, Height = 32 };
             Theme.ApplySecondaryButton(btnCancel);
             btnCancel.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
-            Controls.Add(btnCancel);
+            bottomPanel.Controls.Add(btnCancel);
+
+            Controls.Add(bottomPanel);
         }
 
         private void InitPozicii()

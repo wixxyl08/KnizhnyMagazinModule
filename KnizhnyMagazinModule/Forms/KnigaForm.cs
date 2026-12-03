@@ -27,97 +27,127 @@ namespace KnizhnyMagazinModule
         {
             Theme.ApplyForm(this);
             Text = _idKnigi > 0 ? "Редактирование книги" : "Добавление книги";
-            Size = new Size(640, 520);
+            Size = new Size(720, 480);
+            MinimumSize = new Size(620, 420);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
 
-            // --- Левый блок: обложка ---
+            var mainTable = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 1,
+                Padding = new Padding(12, 12, 12, 12)
+            };
+            mainTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 200));
+            mainTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+
+            var leftPanel = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3
+            };
+            leftPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 260));
+            leftPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
+            leftPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
+
             picCover = new PictureBox
             {
-                Left = 15,
-                Top = 15,
-                Width = 170,
-                Height = 240,
+                Dock = DockStyle.Fill,
                 BorderStyle = BorderStyle.FixedSingle,
                 SizeMode = PictureBoxSizeMode.Zoom,
                 BackColor = Color.White
             };
-            Controls.Add(picCover);
+            leftPanel.Controls.Add(picCover, 0, 0);
 
-            var btnCover = new Button { Text = "📷 Выбрать обложку", Left = 15, Top = 262, Width = 170, Height = 30 };
+            var btnCover = new Button { Text = "📷 Выбрать обложку", Dock = DockStyle.Fill };
             Theme.ApplySecondaryButton(btnCover);
             btnCover.Click += BtnCover_Click;
-            Controls.Add(btnCover);
+            leftPanel.Controls.Add(btnCover, 0, 1);
 
-            var btnClearCover = new Button { Text = "Удалить обложку", Left = 15, Top = 298, Width = 170, Height = 28 };
+            var btnClearCover = new Button { Text = "Удалить обложку", Dock = DockStyle.Fill };
             Theme.ApplySecondaryButton(btnClearCover);
             btnClearCover.Click += (s, e) => { _coverPath = ""; picCover.Image = null; };
-            Controls.Add(btnClearCover);
+            leftPanel.Controls.Add(btnClearCover, 0, 2);
 
-            // --- Правый блок: поля ---
-            int y = 15, lx = 205, fx = 340, fw = 270, h = 30;
+            mainTable.Controls.Add(leftPanel, 0, 0);
 
-            AddLabel("Жанр:", lx, y);
-            cmbZhanr = new ComboBox { Left = fx, Top = y, Width = fw, DropDownStyle = ComboBoxStyle.DropDownList };
+            var rightPanel = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 10,
+                Padding = new Padding(10, 0, 0, 0)
+            };
+            rightPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));
+            rightPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            for (int i = 0; i < 10; i++)
+                rightPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+
+            cmbZhanr = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList };
             Theme.ApplyComboBox(cmbZhanr);
-            Controls.Add(cmbZhanr); y += h + 6;
+            AddField(rightPanel, "Жанр:", 0, cmbZhanr);
 
-            AddLabel("Название:", lx, y);
-            txtNazvanie = new TextBox { Left = fx, Top = y, Width = fw };
+            txtNazvanie = new TextBox { Height = 30 };
             Theme.ApplyTextBox(txtNazvanie);
-            Controls.Add(txtNazvanie); y += h + 6;
+            AddField(rightPanel, "Название:", 1, txtNazvanie);
 
-            AddLabel("Автор(ы):", lx, y);
-            txtAvtory = new TextBox { Left = fx, Top = y, Width = fw };
+            txtAvtory = new TextBox { Height = 30 };
             Theme.ApplyTextBox(txtAvtory);
-            Controls.Add(txtAvtory); y += h + 6;
+            AddField(rightPanel, "Автор(ы):", 2, txtAvtory);
 
-            AddLabel("Год издания:", lx, y);
-            txtGod = new TextBox { Left = fx, Top = y, Width = 100 };
+            txtGod = new TextBox { Height = 30, Width = 120 };
             Theme.ApplyTextBox(txtGod);
-            Controls.Add(txtGod); y += h + 6;
+            AddField(rightPanel, "Год издания:", 3, txtGod);
 
-            AddLabel("Издательство:", lx, y);
-            txtIzdatelstvo = new TextBox { Left = fx, Top = y, Width = fw };
+            txtIzdatelstvo = new TextBox { Height = 30 };
             Theme.ApplyTextBox(txtIzdatelstvo);
-            Controls.Add(txtIzdatelstvo); y += h + 6;
+            AddField(rightPanel, "Издательство:", 4, txtIzdatelstvo);
 
-            AddLabel("Место издания:", lx, y);
-            txtMesto = new TextBox { Left = fx, Top = y, Width = fw };
+            txtMesto = new TextBox { Height = 30 };
             Theme.ApplyTextBox(txtMesto);
-            Controls.Add(txtMesto); y += h + 6;
+            AddField(rightPanel, "Место издания:", 5, txtMesto);
 
-            AddLabel("Кол-во страниц:", lx, y);
-            txtStranic = new TextBox { Left = fx, Top = y, Width = 100 };
+            txtStranic = new TextBox { Height = 30, Width = 120 };
             Theme.ApplyTextBox(txtStranic);
-            Controls.Add(txtStranic); y += h + 6;
+            AddField(rightPanel, "Кол-во страниц:", 6, txtStranic);
 
-            AddLabel("Цена:", lx, y);
-            txtTsena = new TextBox { Left = fx, Top = y, Width = 100 };
+            txtTsena = new TextBox { Height = 30, Width = 120 };
             Theme.ApplyTextBox(txtTsena);
-            Controls.Add(txtTsena); y += h + 12;
+            AddField(rightPanel, "Цена:", 7, txtTsena);
 
-            lblError = new Label { Left = 205, Top = y, Width = 400, ForeColor = Color.Red };
-            Controls.Add(lblError); y += 32;
+            rightPanel.Controls.Add(new Label(), 0, 8);
+            lblError = new Label { ForeColor = Color.Red, Dock = DockStyle.Fill };
+            rightPanel.Controls.Add(lblError, 1, 8);
 
-            var btnSave = new Button { Text = "Сохранить", Left = 340, Top = y, Width = 110, Height = 32 };
+            var btnPanel = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight };
+            var btnSave = new Button { Text = "Сохранить", Width = 130, Height = 34, Margin = new Padding(0, 4, 10, 0) };
             Theme.ApplyActionButton(btnSave);
             btnSave.Click += BtnSave_Click;
-            Controls.Add(btnSave);
+            btnPanel.Controls.Add(btnSave);
 
-            var btnCancel = new Button { Text = "Отмена", Left = 460, Top = y, Width = 110, Height = 32 };
+            var btnCancel = new Button { Text = "Отмена", Width = 110, Height = 34 };
             Theme.ApplySecondaryButton(btnCancel);
             btnCancel.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
-            Controls.Add(btnCancel);
+            btnPanel.Controls.Add(btnCancel);
+
+            rightPanel.Controls.Add(new Label(), 0, 9);
+            rightPanel.Controls.Add(btnPanel, 1, 9);
+
+            mainTable.Controls.Add(rightPanel, 1, 0);
+            Controls.Add(mainTable);
         }
 
-        private void AddLabel(string text, int x, int y)
+        private void AddField(TableLayoutPanel parent, string labelText, int row, Control control)
         {
-            var lbl = new Label { Text = text, Left = x, Top = y + 5, Width = 130 };
+            var lbl = new Label { Text = labelText, Dock = DockStyle.Fill };
+            lbl.TextAlign = ContentAlignment.MiddleLeft;
             Theme.ApplyLabel(lbl);
-            Controls.Add(lbl);
+            parent.Controls.Add(lbl, 0, row);
+            parent.Controls.Add(control, 1, row);
         }
 
         private void LoadZhanry()
@@ -197,8 +227,7 @@ namespace KnizhnyMagazinModule
             if (_idKnigi == 0)
             {
                 Base.ExecuteNonQuery(
-                    @"INSERT INTO kniga (id_zhanra, nazvanie, avtory, god_izdaniya, izdatelstvo, mesto_izdaniya, kolichestvo_stranic, tsena, oblozhka)
-                      VALUES (@z, @n, @a, @g, @i, @m, @s, @t, @ob);",
+                    "INSERT INTO kniga (id_zhanra, nazvanie, avtory, god_izdaniya, izdatelstvo, mesto_izdaniya, kolichestvo_stranic, tsena, oblozhka) VALUES (@z,@n,@a,@g,@i,@m,@s,@t,@ob);",
                     new Microsoft.Data.Sqlite.SqliteParameter("@z", idZhanra),
                     new Microsoft.Data.Sqlite.SqliteParameter("@n", txtNazvanie.Text.Trim()),
                     new Microsoft.Data.Sqlite.SqliteParameter("@a", txtAvtory.Text.Trim()),
@@ -212,9 +241,7 @@ namespace KnizhnyMagazinModule
             else
             {
                 Base.ExecuteNonQuery(
-                    @"UPDATE kniga SET id_zhanra=@z, nazvanie=@n, avtory=@a, god_izdaniya=@g,
-                      izdatelstvo=@i, mesto_izdaniya=@m, kolichestvo_stranic=@s, tsena=@t, oblozhka=@ob
-                      WHERE id_knigi=@id;",
+                    "UPDATE kniga SET id_zhanra=@z, nazvanie=@n, avtory=@a, god_izdaniya=@g, izdatelstvo=@i, mesto_izdaniya=@m, kolichestvo_stranic=@s, tsena=@t, oblozhka=@ob WHERE id_knigi=@id;",
                     new Microsoft.Data.Sqlite.SqliteParameter("@z", idZhanra),
                     new Microsoft.Data.Sqlite.SqliteParameter("@n", txtNazvanie.Text.Trim()),
                     new Microsoft.Data.Sqlite.SqliteParameter("@a", txtAvtory.Text.Trim()),
